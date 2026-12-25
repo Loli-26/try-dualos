@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dual OS Demo" />
+  <title>Android 17 ⇄ Galaxy OS 1.0 • Spatial Horizon Demo</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #020409; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    @keyframes ringSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.06); } 100% { transform: rotate(360deg) scale(1); } }
+    .os-shell { width: 100vw; height: 100dvh; position: relative; overflow: hidden; display: flex; flex-direction: column; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); transition: background 0.45s ease; background: radial-gradient(circle at 20% 15%, rgba(244, 63, 94, 0.28) 0%, transparent 45%), radial-gradient(circle at 82% 80%, rgba(251, 146, 60, 0.24) 0%, transparent 48%), linear-gradient(165deg, #0d060a 0%, #1c1017 55%, #060305 100%); }
+    .os-shell.gos { background: radial-gradient(circle at 82% 14%, rgba(16, 185, 129, 0.26) 0%, transparent 44%), radial-gradient(circle at 14% 78%, rgba(56, 189, 248, 0.28) 0%, transparent 48%), radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.22) 0%, transparent 55%), #020409; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px 8px; font-size: 12.5px; font-weight: 700; z-index: 30; }
+    .os-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.32); background: rgba(255,255,255,0.12); backdrop-filter: blur(20px); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .home { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 16px; max-width: 820px; width: 100%; margin: 0 auto; }
+    .bento { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
+    .dial { border-radius: 32px; background: linear-gradient(155deg, rgba(255,255,255,0.16), rgba(15,23,42,0.72)); border: 1.2px solid rgba(255,255,255,0.32); backdrop-filter: blur(34px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; text-align: center; box-shadow: 0 18px 36px rgba(0,0,0,0.45); }
+    .stack { border-radius: 32px; background: linear-gradient(155deg, rgba(255,255,255,0.14), rgba(15,23,42,0.68)); border: 1.2px solid rgba(255,255,255,0.28); backdrop-filter: blur(34px); padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 36px rgba(0,0,0,0.45); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #ffddb3; color: #431407; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .os-shell.gos .badge { background: linear-gradient(90deg, #10b981, #0284c7); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; margin: auto 0; }
+    .abtn { background: none; border: none; color: #f8fafc; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .orb { width: 60px; height: 60px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(28,16,23,0.75)); border: 1.3px solid rgba(255,221,179,0.42); box-shadow: 0 14px 28px rgba(0,0,0,0.5); transition: all 0.25s ease; }
+    .os-shell.gos .orb { border-radius: 50%; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(15,23,42,0.78)); border-color: rgba(110,231,183,0.45); }
+    .abtn:active .orb { transform: scale(0.9); }
+    .dock { display: flex; justify-content: space-around; align-items: center; padding: 10px 14px; border-radius: 34px; background: rgba(20, 12, 18, 0.72); backdrop-filter: blur(34px); border: 1.2px solid rgba(255,221,179,0.35); max-width: 96%; width: 100%; margin: 0 auto; transition: all 0.25s ease; }
+    .os-shell.gos .dock { border-radius: 999px; background: rgba(12, 18, 34, 0.75); border-color: rgba(56,189,248,0.4); }
+    .dock .orb { width: 50px; height: 50px; }
+    .sheet { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: max(42px, calc(env(safe-area-inset-top) + 22px)) max(18px, calc((100vw - 680px)/2)) max(20px, env(safe-area-inset-bottom)); background: rgba(5, 8, 18, 0.9); backdrop-filter: blur(38px); transform: translateY(104%); opacity: 0; pointer-events: none; transition: transform 0.32s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease; }
+    .sheet.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .zbtn { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .zbtn.on { background: #ffddb3; color: #431407; border-color: transparent; }
+    .os-shell.gos .zbtn.on { background: linear-gradient(90deg, #10b981, #0284c7); color: #fff; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); margin-bottom: 8px; }
+    .ring { width: 96px; height: 96px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid transparent; background: linear-gradient(#020409, #020409) padding-box, conic-gradient(from 0deg, #10b981, #38bdf8, #6366f1, #10b981) border-box; animation: ringSpin 4s linear infinite; }
+  </style>
+</head>
+<body>
+  <main class="os-shell" id="osShell">
+    <header class="topbar">
+      <span id="topClock">8:47 PM</span>
+      <button class="os-pill" id="switchOsBtn">🌌 Switch to Galaxy OS 1.0</button>
+      <span id="topBat">5G • 🔋 98%</span>
+    </header>
+
+    <section class="home" id="homeView">
+      <section class="bento">
+        <div class="dial" id="weatherDial" style="cursor:pointer;">
+          <span style="font-size:24px;">⛅</span>
+          <strong style="font-size:26px;font-weight:800;margin:2px 0;">34°</strong>
+          <small id="dialSub" style="font-size:10px;color:#ffddb3;font-weight:700;">M3 PIXEL</small>
+        </div>
+        <div class="stack">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge" id="osBadge">ANDROID 17 • MATERIAL 3 EXPRESSIVE</span>
+            <button class="zbtn" id="feedBtn" style="padding:4px 10px;font-size:10.5px;">🌐 Discover</button>
+          </div>
+          <div>
+            <strong id="heroTitle" style="display:block;font-size:15.5px;margin-top:4px;">Thu, Dec 24 • Christmas Eve</strong>
+            <small id="heroSub" style="color:#cbd5e1;font-size:11.5px;">Sterling Heights, MI • Tap top pill to switch OS</small>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="zbtn on" id="switchCardBtn" style="flex:1;">🌌 Boot Galaxy OS 1.0</button>
+            <button class="zbtn" id="lockBtn" style="flex:0.7;">🔒 Lock</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid" id="appGrid"></div>
+      <nav class="dock" id="dockGrid"></nav>
+    </section>
+
+    <section class="sheet" id="appSheet">
+      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="appTitle" style="font-size:18px;">App</strong>
+        <button class="zbtn on" id="closeAppBtn">Done</button>
+      </header>
+      <div id="appBody" style="flex:1;overflow-y:auto;"></div>
+    </section>
+
+    <section class="sheet open" id="lockSheet" style="z-index:70;transform:none;opacity:1;pointer-events:auto;justify-content:space-between;text-align:left;background:radial-gradient(circle at 80% 18%, rgba(244,63,94,0.28), transparent 50%), #060305;">
+      <div id="lockHeaderBox" style="margin-top:24px;border-left:3px solid #ffddb3;padding-left:16px;">
+        <span class="badge" id="lockBadge">ANDROID 17 • LOCKED</span>
+        <h1 id="lockClock" style="margin:8px 0 4px;font-size:74px;font-weight:200;letter-spacing:-2px;line-height:0.95;cursor:pointer;">8:47</h1>
+        <small style="color:#e2e8f0;">Thu, Dec 24 • Sterling Heights, MI • 34°F</small>
+      </div>
+      <div class="stack" style="max-width:440px;width:100%;margin:0 auto;">
+        <strong style="font-size:12px;" id="lockCardTitle">✨ Material 3 Expressive</strong>
+        <p style="margin:4px 0 0;font-size:12.5px;color:#cbd5e1;" id="lockCardSub">Seamless Dual-OS Switcher: Android 17 ⇄ Galaxy OS 1.0 (v2.3.5 Spatial Horizon).</p>
+      </div>
+      <button class="zbtn on" id="unlockBtn" style="padding:13px;font-size:14px;max-width:440px;width:100%;margin:0 auto;">👆 Unlock Device</button>
+    </section>
+
+    <section class="sheet open" id="bootSheet" style="z-index:85;transform:none;opacity:1;pointer-events:auto;background:#020409;justify-content:center;align-items:center;text-align:center;">
+      <div id="bootCenter">
+        <div style="font-size:64px;font-weight:800;background:linear-gradient(90deg,#ea4335,#fbbc05,#34a853,#4285f4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">G</div>
+        <p style="margin:8px 0 0;font-size:11.5px;letter-spacing:2px;color:#ffddb3;">ANDROID 17 • PIXEL</p>
+      </div>
+    </section>
+  </main>
+  <script src="./dualos.js"></script>
+  <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
+</body>
+</html>
